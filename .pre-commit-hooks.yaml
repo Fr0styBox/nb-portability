@@ -1,0 +1,7 @@
+- id: nb-portability
+  name: Check notebook portability
+  description: Check Python notebook inputs and dependencies without executing code.
+  entry: nb-portability
+  language: python
+  types: [file]
+  files: '\.ipynb$'

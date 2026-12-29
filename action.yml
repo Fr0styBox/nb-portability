@@ -1,0 +1,49 @@
+name: Notebook portability
+description: Flag machine-specific paths, missing inputs and undeclared imports in Python notebooks.
+branding:
+  icon: book-open
+  color: blue
+inputs:
+  path:
+    description: Notebook or directory in the checked-out repository
+    default: "."
+  data-base:
+    description: Resolve relative inputs from notebook or root
+    default: notebook
+  ignore:
+    description: Comma-separated rule names to ignore
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Check notebook portability
+      shell: bash
+      env:
+        NB_PATH: ${{ inputs.path }}
+        NB_BASE: ${{ inputs.data-base }}
+        NB_IGNORE: ${{ inputs.ignore }}
+      run: |
+        interpreter=python
+        if ! command -v python >/dev/null; then interpreter=python3; fi
+        "$interpreter" -I -B - <<'PY'
+        import contextlib
+        import io
+        import os
+        import sys
+
+        sys.path.insert(0, os.environ["GITHUB_ACTION_PATH"])
+        from nb_portability.cli import main
+
+        report = io.StringIO()
+        with contextlib.redirect_stdout(report):
+            status = main(["--format", "markdown",
+                           "--data-base=" + os.environ["NB_BASE"],
+                           "--ignore=" + os.environ["NB_IGNORE"],
+                           "--", os.environ["NB_PATH"]])
+        body = report.getvalue()
+        if body:
+            print(body)
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                summary.write(body)
+        sys.exit(status)
+        PY

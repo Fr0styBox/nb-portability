@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nb-portability"
+version = "1.0.0"
+description = "Check whether a Python notebook will travel to another machine, without running it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "nb-portability contributors"}]
+keywords = ["jupyter", "notebooks", "reproducibility", "portability", "data-science"]
+
+[project.urls]
+Homepage = "https://github.com/abhis301/nb-portability"
+Issues = "https://github.com/abhis301/nb-portability/issues"
+
+[project.scripts]
+nb-portability = "nb_portability.cli:main"
+
+[tool.setuptools]
+packages = ["nb_portability"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
